@@ -1,0 +1,477 @@
+input_text,target_sql
+What is the latest humidity of M02?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+Latest vibration reading of M02,SELECT vibration FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+What is M02 reporting right now for temperature?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+Current vibration of M09,SELECT vibration FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 1;
+What is the average energy of M01?,SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M01';
+Average temperature of M04 in the last 30 minutes,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M04' AND timestamp >= datetime('now', '-30 minutes');"
+Mean temperature for M06 in the last hour,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M06' AND timestamp >= datetime('now', '-1 hour');"
+Which machine has the highest energy?,"SELECT machine_id, MAX(energy) FROM sensor_readings GROUP BY machine_id ORDER BY MAX(energy) DESC LIMIT 1;"
+Highest temperature machine right now,"SELECT machine_id, MAX(temperature) FROM sensor_readings GROUP BY machine_id ORDER BY MAX(temperature) DESC LIMIT 1;"
+What is the maximum vibration recorded for M02?,SELECT MAX(vibration) FROM sensor_readings WHERE machine_id = 'M02';
+Which machine has the lowest energy?,"SELECT machine_id, MIN(energy) FROM sensor_readings GROUP BY machine_id ORDER BY MIN(energy) ASC LIMIT 1;"
+Lowest energy machine,"SELECT machine_id, MIN(energy) FROM sensor_readings GROUP BY machine_id ORDER BY MIN(energy) ASC LIMIT 1;"
+Minimum humidity of M07,SELECT MIN(humidity) FROM sensor_readings WHERE machine_id = 'M07';
+Show machines above 75 degrees,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 75;
+Which machines have temperature greater than 80?,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 80;
+Show readings with vibration above 4.5,SELECT * FROM sensor_readings WHERE vibration > 4.5;
+What is the status of M10?,SELECT status FROM machines WHERE machine_id = 'M10';
+Is M09 running or idle?,SELECT status FROM machines WHERE machine_id = 'M09';
+Which machines are running?,"SELECT machine_id, machine_name FROM machines WHERE status = 'RUNNING';"
+List all idle machines,"SELECT machine_id, machine_name FROM machines WHERE status = 'IDLE';"
+How many units were produced by M06 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M06' AND production_date = CURRENT_DATE;
+Production of M01 today,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M01' AND production_date = CURRENT_DATE;
+Total units produced by M05,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M05';
+Which machine produced the most units today?,"SELECT machine_id, SUM(units_produced) FROM production WHERE production_date = CURRENT_DATE GROUP BY machine_id ORDER BY SUM(units_produced) DESC LIMIT 1;"
+Highest production machine,"SELECT machine_id, SUM(units_produced) FROM production GROUP BY machine_id ORDER BY SUM(units_produced) DESC LIMIT 1;"
+How many defective units did M10 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M10';
+Defective count for M03,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M03';
+Which machines are currently under maintenance?,"SELECT machine_id, issue FROM maintenance WHERE status = 'IN_PROGRESS';"
+Show machines being maintained,"SELECT machine_id, issue FROM maintenance WHERE status = 'IN_PROGRESS';"
+When was M02 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M02' ORDER BY maintenance_date DESC LIMIT 1;"
+Last maintenance of M01,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M01' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare production of M02 and M10,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M02', 'M10') GROUP BY machine_id;"
+Compare M09 vs M03 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M09', 'M03') GROUP BY machine_id;"
+Compare temperature of M04 and M02,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M04', 'M02') GROUP BY machine_id;"
+Compare temperature of M07 vs M09,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M07', 'M09') GROUP BY machine_id;"
+Show temperature trend of M07,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 20;"
+Temperature trend M09,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 20;"
+Which machine has high temperature and low production?,SELECT s.machine_id FROM sensor_readings s JOIN production p ON s.machine_id = p.machine_id WHERE s.temperature > 80 GROUP BY s.machine_id HAVING SUM(p.units_produced) < 100;
+What is the latest temperature of M01?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 1;
+Latest humidity reading of M07,SELECT humidity FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 1;
+What is M03 reporting right now for vibration?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+Current vibration of M05,SELECT vibration FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+What is the average temperature of M05?,SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M05';
+Average humidity of M01 in the last 30 minutes,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M01' AND timestamp >= datetime('now', '-30 minutes');"
+Mean humidity for M03 in the last hour,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M03' AND timestamp >= datetime('now', '-1 hour');"
+Which machine has the highest temperature?,"SELECT machine_id, MAX(temperature) FROM sensor_readings GROUP BY machine_id ORDER BY MAX(temperature) DESC LIMIT 1;"
+Highest humidity machine right now,"SELECT machine_id, MAX(humidity) FROM sensor_readings GROUP BY machine_id ORDER BY MAX(humidity) DESC LIMIT 1;"
+What is the maximum energy recorded for M03?,SELECT MAX(energy) FROM sensor_readings WHERE machine_id = 'M03';
+Which machine has the lowest temperature?,"SELECT machine_id, MIN(temperature) FROM sensor_readings GROUP BY machine_id ORDER BY MIN(temperature) ASC LIMIT 1;"
+Minimum vibration of M06,SELECT MIN(vibration) FROM sensor_readings WHERE machine_id = 'M06';
+Show machines above 60 degrees,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 60;
+Which machines have temperature greater than 75?,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 75;
+Show readings with vibration above 5.0,SELECT * FROM sensor_readings WHERE vibration > 5.0;
+What is the status of M05?,SELECT status FROM machines WHERE machine_id = 'M05';
+Is M01 running or idle?,SELECT status FROM machines WHERE machine_id = 'M01';
+How many units were produced by M07 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M07' AND production_date = CURRENT_DATE;
+Production of M06 today,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M06' AND production_date = CURRENT_DATE;
+Total units produced by M10,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M10';
+How many defective units did M04 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M04';
+Defective count for M01,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M01';
+When was M01 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M01' ORDER BY maintenance_date DESC LIMIT 1;"
+Last maintenance of M10,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M10' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare production of M01 and M08,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M01', 'M08') GROUP BY machine_id;"
+Compare M07 vs M02 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M07', 'M02') GROUP BY machine_id;"
+Compare temperature of M05 and M10,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M05', 'M10') GROUP BY machine_id;"
+Compare humidity of M05 vs M10,"SELECT machine_id, AVG(humidity) FROM sensor_readings WHERE machine_id IN ('M05', 'M10') GROUP BY machine_id;"
+Temperature trend M05,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest energy of M03?,SELECT energy FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+Latest humidity reading of M05,SELECT humidity FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+What is M04 reporting right now for vibration?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+Current humidity of M07,SELECT humidity FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 1;
+What is the average humidity of M02?,SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M02';
+Average temperature of M01 in the last 30 minutes,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M01' AND timestamp >= datetime('now', '-30 minutes');"
+Mean energy for M08 in the last hour,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M08' AND timestamp >= datetime('now', '-1 hour');"
+Which machine has the highest vibration?,"SELECT machine_id, MAX(vibration) FROM sensor_readings GROUP BY machine_id ORDER BY MAX(vibration) DESC LIMIT 1;"
+Highest vibration machine right now,"SELECT machine_id, MAX(vibration) FROM sensor_readings GROUP BY machine_id ORDER BY MAX(vibration) DESC LIMIT 1;"
+What is the maximum humidity recorded for M08?,SELECT MAX(humidity) FROM sensor_readings WHERE machine_id = 'M08';
+Which machine has the lowest humidity?,"SELECT machine_id, MIN(humidity) FROM sensor_readings GROUP BY machine_id ORDER BY MIN(humidity) ASC LIMIT 1;"
+Show machines above 80 degrees,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 80;
+Which machines have temperature greater than 85?,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 85;
+Show readings with vibration above 3.0,SELECT * FROM sensor_readings WHERE vibration > 3.0;
+What is the status of M07?,SELECT status FROM machines WHERE machine_id = 'M07';
+Is M10 running or idle?,SELECT status FROM machines WHERE machine_id = 'M10';
+Production of M08 today,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M08' AND production_date = CURRENT_DATE;
+Total units produced by M02,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M02';
+Defective count for M10,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M10';
+When was M09 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M09' ORDER BY maintenance_date DESC LIMIT 1;"
+Last maintenance of M07,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M07' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare production of M05 and M10,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M05', 'M10') GROUP BY machine_id;"
+Compare M05 vs M07 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M05', 'M07') GROUP BY machine_id;"
+Compare temperature of M04 and M09,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M04', 'M09') GROUP BY machine_id;"
+Compare vibration of M06 vs M03,"SELECT machine_id, AVG(vibration) FROM sensor_readings WHERE machine_id IN ('M06', 'M03') GROUP BY machine_id;"
+Show temperature trend of M05,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest vibration of M02?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+Latest energy reading of M10,SELECT energy FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+What is M06 reporting right now for energy?,SELECT energy FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 1;
+Current temperature of M02,SELECT temperature FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+What is the average energy of M04?,SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M04';
+Average humidity of M02 in the last 30 minutes,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M02' AND timestamp >= datetime('now', '-30 minutes');"
+Mean humidity for M05 in the last hour,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M05' AND timestamp >= datetime('now', '-1 hour');"
+Which machine has the highest humidity?,"SELECT machine_id, MAX(humidity) FROM sensor_readings GROUP BY machine_id ORDER BY MAX(humidity) DESC LIMIT 1;"
+What is the maximum energy recorded for M06?,SELECT MAX(energy) FROM sensor_readings WHERE machine_id = 'M06';
+Minimum vibration of M09,SELECT MIN(vibration) FROM sensor_readings WHERE machine_id = 'M09';
+Show machines above 85 degrees,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 85;
+Is M05 running or idle?,SELECT status FROM machines WHERE machine_id = 'M05';
+How many units were produced by M05 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M05' AND production_date = CURRENT_DATE;
+Production of M05 today,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M05' AND production_date = CURRENT_DATE;
+Defective count for M07,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M07';
+When was M07 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M07' ORDER BY maintenance_date DESC LIMIT 1;"
+Last maintenance of M04,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M04' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare M02 vs M01 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M02', 'M01') GROUP BY machine_id;"
+Compare temperature of M01 and M10,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M01', 'M10') GROUP BY machine_id;"
+Compare humidity of M08 vs M02,"SELECT machine_id, AVG(humidity) FROM sensor_readings WHERE machine_id IN ('M08', 'M02') GROUP BY machine_id;"
+Show temperature trend of M09,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 20;"
+Temperature trend M08,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M08' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest vibration of M01?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 1;
+Latest energy reading of M09,SELECT energy FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 1;
+What is M08 reporting right now for humidity?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M08' ORDER BY timestamp DESC LIMIT 1;
+Current energy of M04,SELECT energy FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+What is the average temperature of M07?,SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M07';
+Average vibration of M02 in the last 30 minutes,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M02' AND timestamp >= datetime('now', '-30 minutes');"
+Mean vibration for M07 in the last hour,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M07' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum temperature recorded for M04?,SELECT MAX(temperature) FROM sensor_readings WHERE machine_id = 'M04';
+Minimum vibration of M03,SELECT MIN(vibration) FROM sensor_readings WHERE machine_id = 'M03';
+Show readings with vibration above 4.0,SELECT * FROM sensor_readings WHERE vibration > 4.0;
+What is the status of M02?,SELECT status FROM machines WHERE machine_id = 'M02';
+Is M08 running or idle?,SELECT status FROM machines WHERE machine_id = 'M08';
+Production of M03 today,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M03' AND production_date = CURRENT_DATE;
+How many defective units did M05 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M05';
+Defective count for M04,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M04';
+When was M08 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M08' ORDER BY maintenance_date DESC LIMIT 1;"
+Last maintenance of M02,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M02' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare production of M01 and M06,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M01', 'M06') GROUP BY machine_id;"
+Compare temperature of M07 and M03,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M07', 'M03') GROUP BY machine_id;"
+Compare temperature of M07 vs M05,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M07', 'M05') GROUP BY machine_id;"
+Show temperature trend of M08,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M08' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest humidity of M01?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 1;
+Latest humidity reading of M02,SELECT humidity FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+What is M03 reporting right now for energy?,SELECT energy FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+Current temperature of M09,SELECT temperature FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 1;
+Average vibration of M05 in the last 30 minutes,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M05' AND timestamp >= datetime('now', '-30 minutes');"
+Mean energy for M02 in the last hour,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M02' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum temperature recorded for M02?,SELECT MAX(temperature) FROM sensor_readings WHERE machine_id = 'M02';
+Minimum humidity of M02,SELECT MIN(humidity) FROM sensor_readings WHERE machine_id = 'M02';
+How many units were produced by M04 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M04' AND production_date = CURRENT_DATE;
+Production of M10 today,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M10' AND production_date = CURRENT_DATE;
+Total units produced by M01,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M01';
+How many defective units did M08 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M08';
+Compare production of M10 and M01,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M10', 'M01') GROUP BY machine_id;"
+Compare M03 vs M06 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M03', 'M06') GROUP BY machine_id;"
+Compare temperature of M08 and M07,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M08', 'M07') GROUP BY machine_id;"
+Compare energy of M04 vs M10,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M04', 'M10') GROUP BY machine_id;"
+Show temperature trend of M01,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 20;"
+Temperature trend M10,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest temperature of M06?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 1;
+Latest temperature reading of M10,SELECT temperature FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+What is M06 reporting right now for humidity?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 1;
+Current energy of M09,SELECT energy FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 1;
+Average humidity of M10 in the last 30 minutes,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M10' AND timestamp >= datetime('now', '-30 minutes');"
+Mean energy for M10 in the last hour,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M10' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum energy recorded for M08?,SELECT MAX(energy) FROM sensor_readings WHERE machine_id = 'M08';
+Which machine has the lowest vibration?,"SELECT machine_id, MIN(vibration) FROM sensor_readings GROUP BY machine_id ORDER BY MIN(vibration) ASC LIMIT 1;"
+Show machines above 70 degrees,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 70;
+What is the status of M06?,SELECT status FROM machines WHERE machine_id = 'M06';
+Total units produced by M03,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M03';
+How many defective units did M06 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M06';
+Defective count for M09,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M09';
+When was M06 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M06' ORDER BY maintenance_date DESC LIMIT 1;"
+Last maintenance of M03,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M03' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare production of M08 and M06,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M08', 'M06') GROUP BY machine_id;"
+Compare M09 vs M06 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M09', 'M06') GROUP BY machine_id;"
+Compare temperature of M04 and M01,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M04', 'M01') GROUP BY machine_id;"
+Compare energy of M03 vs M01,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M03', 'M01') GROUP BY machine_id;"
+Temperature trend M04,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest temperature of M10?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+Latest humidity reading of M09,SELECT humidity FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 1;
+What is M01 reporting right now for humidity?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 1;
+Current energy of M03,SELECT energy FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+What is the average vibration of M07?,SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M07';
+Average energy of M01 in the last 30 minutes,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M01' AND timestamp >= datetime('now', '-30 minutes');"
+Mean temperature for M10 in the last hour,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M10' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum vibration recorded for M01?,SELECT MAX(vibration) FROM sensor_readings WHERE machine_id = 'M01';
+Minimum humidity of M08,SELECT MIN(humidity) FROM sensor_readings WHERE machine_id = 'M08';
+What is the status of M03?,SELECT status FROM machines WHERE machine_id = 'M03';
+Total units produced by M07,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M07';
+When was M04 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M04' ORDER BY maintenance_date DESC LIMIT 1;"
+Last maintenance of M08,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M08' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare production of M08 and M10,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M08', 'M10') GROUP BY machine_id;"
+Compare M06 vs M02 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M06', 'M02') GROUP BY machine_id;"
+Compare temperature of M09 and M03,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M09', 'M03') GROUP BY machine_id;"
+Compare energy of M09 vs M03,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M09', 'M03') GROUP BY machine_id;"
+Show temperature trend of M06,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 20;"
+Latest temperature reading of M04,SELECT temperature FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+What is M05 reporting right now for vibration?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+Current vibration of M02,SELECT vibration FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+What is the average humidity of M08?,SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M08';
+Average energy of M06 in the last 30 minutes,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M06' AND timestamp >= datetime('now', '-30 minutes');"
+What is the maximum vibration recorded for M04?,SELECT MAX(vibration) FROM sensor_readings WHERE machine_id = 'M04';
+Minimum energy of M08,SELECT MIN(energy) FROM sensor_readings WHERE machine_id = 'M08';
+What is the status of M09?,SELECT status FROM machines WHERE machine_id = 'M09';
+Is M06 running or idle?,SELECT status FROM machines WHERE machine_id = 'M06';
+Total units produced by M08,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M08';
+How many defective units did M03 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M03';
+Defective count for M08,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M08';
+Compare production of M04 and M09,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M04', 'M09') GROUP BY machine_id;"
+Compare M05 vs M06 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M05', 'M06') GROUP BY machine_id;"
+Compare temperature of M06 and M03,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M06', 'M03') GROUP BY machine_id;"
+Compare energy of M06 vs M09,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M06', 'M09') GROUP BY machine_id;"
+Show temperature trend of M04,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 20;"
+Latest energy reading of M08,SELECT energy FROM sensor_readings WHERE machine_id = 'M08' ORDER BY timestamp DESC LIMIT 1;
+Current vibration of M03,SELECT vibration FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+What is the average temperature of M01?,SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M01';
+Average vibration of M08 in the last 30 minutes,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M08' AND timestamp >= datetime('now', '-30 minutes');"
+Mean energy for M05 in the last hour,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M05' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum humidity recorded for M02?,SELECT MAX(humidity) FROM sensor_readings WHERE machine_id = 'M02';
+Minimum temperature of M05,SELECT MIN(temperature) FROM sensor_readings WHERE machine_id = 'M05';
+Which machines have temperature greater than 70?,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 70;
+How many units were produced by M01 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M01' AND production_date = CURRENT_DATE;
+Production of M09 today,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M09' AND production_date = CURRENT_DATE;
+How many defective units did M07 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M07';
+Defective count for M06,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M06';
+When was M03 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M03' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare production of M01 and M09,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M01', 'M09') GROUP BY machine_id;"
+Compare M08 vs M04 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M08', 'M04') GROUP BY machine_id;"
+Compare temperature of M05 and M04,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M05', 'M04') GROUP BY machine_id;"
+Compare humidity of M05 vs M03,"SELECT machine_id, AVG(humidity) FROM sensor_readings WHERE machine_id IN ('M05', 'M03') GROUP BY machine_id;"
+Temperature trend M01,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest humidity of M04?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+What is M05 reporting right now for temperature?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+What is the average temperature of M10?,SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M10';
+Average energy of M08 in the last 30 minutes,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M08' AND timestamp >= datetime('now', '-30 minutes');"
+Mean humidity for M04 in the last hour,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M04' AND timestamp >= datetime('now', '-1 hour');"
+Highest energy machine right now,"SELECT machine_id, MAX(energy) FROM sensor_readings GROUP BY machine_id ORDER BY MAX(energy) DESC LIMIT 1;"
+What is the maximum temperature recorded for M09?,SELECT MAX(temperature) FROM sensor_readings WHERE machine_id = 'M09';
+Minimum vibration of M04,SELECT MIN(vibration) FROM sensor_readings WHERE machine_id = 'M04';
+What is the status of M01?,SELECT status FROM machines WHERE machine_id = 'M01';
+How many units were produced by M09 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M09' AND production_date = CURRENT_DATE;
+Production of M02 today,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M02' AND production_date = CURRENT_DATE;
+Total units produced by M06,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M06';
+How many defective units did M01 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M01';
+Compare production of M03 and M02,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M03', 'M02') GROUP BY machine_id;"
+Compare M04 vs M02 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M04', 'M02') GROUP BY machine_id;"
+Compare temperature of M01 and M06,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M01', 'M06') GROUP BY machine_id;"
+Compare vibration of M09 vs M07,"SELECT machine_id, AVG(vibration) FROM sensor_readings WHERE machine_id IN ('M09', 'M07') GROUP BY machine_id;"
+Show temperature trend of M02,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest humidity of M06?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 1;
+Latest vibration reading of M07,SELECT vibration FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 1;
+Current vibration of M07,SELECT vibration FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 1;
+What is the average humidity of M09?,SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M09';
+Average energy of M03 in the last 30 minutes,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M03' AND timestamp >= datetime('now', '-30 minutes');"
+What is the maximum energy recorded for M05?,SELECT MAX(energy) FROM sensor_readings WHERE machine_id = 'M05';
+Minimum vibration of M07,SELECT MIN(vibration) FROM sensor_readings WHERE machine_id = 'M07';
+What is the status of M08?,SELECT status FROM machines WHERE machine_id = 'M08';
+Is M07 running or idle?,SELECT status FROM machines WHERE machine_id = 'M07';
+How many units were produced by M03 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M03' AND production_date = CURRENT_DATE;
+Defective count for M02,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M02';
+Compare production of M01 and M05,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M01', 'M05') GROUP BY machine_id;"
+Compare M02 vs M10 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M02', 'M10') GROUP BY machine_id;"
+Compare temperature of M08 and M02,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M08', 'M02') GROUP BY machine_id;"
+Compare temperature of M07 vs M08,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M07', 'M08') GROUP BY machine_id;"
+Temperature trend M03,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest humidity of M10?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+What is the average humidity of M07?,SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M07';
+Average energy of M04 in the last 30 minutes,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M04' AND timestamp >= datetime('now', '-30 minutes');"
+Mean temperature for M03 in the last hour,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M03' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum vibration recorded for M05?,SELECT MAX(vibration) FROM sensor_readings WHERE machine_id = 'M05';
+Minimum energy of M10,SELECT MIN(energy) FROM sensor_readings WHERE machine_id = 'M10';
+Last maintenance of M06,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M06' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare production of M09 and M01,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M09', 'M01') GROUP BY machine_id;"
+Compare M03 vs M08 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M03', 'M08') GROUP BY machine_id;"
+Compare temperature of M03 and M02,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M03', 'M02') GROUP BY machine_id;"
+Compare energy of M03 vs M05,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M03', 'M05') GROUP BY machine_id;"
+What is the latest temperature of M08?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M08' ORDER BY timestamp DESC LIMIT 1;
+Latest energy reading of M03,SELECT energy FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+What is M08 reporting right now for temperature?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M08' ORDER BY timestamp DESC LIMIT 1;
+Current vibration of M04,SELECT vibration FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+What is the average vibration of M09?,SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M09';
+Average temperature of M05 in the last 30 minutes,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M05' AND timestamp >= datetime('now', '-30 minutes');"
+Mean vibration for M03 in the last hour,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M03' AND timestamp >= datetime('now', '-1 hour');"
+Minimum energy of M05,SELECT MIN(energy) FROM sensor_readings WHERE machine_id = 'M05';
+What is the status of M04?,SELECT status FROM machines WHERE machine_id = 'M04';
+Is M03 running or idle?,SELECT status FROM machines WHERE machine_id = 'M03';
+When was M10 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M10' ORDER BY maintenance_date DESC LIMIT 1;"
+Last maintenance of M05,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M05' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare production of M05 and M04,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M05', 'M04') GROUP BY machine_id;"
+Compare M02 vs M04 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M02', 'M04') GROUP BY machine_id;"
+Compare temperature of M06 and M08,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M06', 'M08') GROUP BY machine_id;"
+Compare vibration of M08 vs M05,"SELECT machine_id, AVG(vibration) FROM sensor_readings WHERE machine_id IN ('M08', 'M05') GROUP BY machine_id;"
+What is the latest temperature of M09?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 1;
+Latest temperature reading of M03,SELECT temperature FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+What is M04 reporting right now for temperature?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+Current humidity of M02,SELECT humidity FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+What is the average temperature of M02?,SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M02';
+Average vibration of M03 in the last 30 minutes,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M03' AND timestamp >= datetime('now', '-30 minutes');"
+Mean energy for M07 in the last hour,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M07' AND timestamp >= datetime('now', '-1 hour');"
+Minimum humidity of M03,SELECT MIN(humidity) FROM sensor_readings WHERE machine_id = 'M03';
+How many units were produced by M10 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M10' AND production_date = CURRENT_DATE;
+Compare production of M08 and M07,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M08', 'M07') GROUP BY machine_id;"
+Compare M06 vs M10 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M06', 'M10') GROUP BY machine_id;"
+Compare temperature of M04 and M03,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M04', 'M03') GROUP BY machine_id;"
+Compare energy of M01 vs M07,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M01', 'M07') GROUP BY machine_id;"
+Temperature trend M06,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest energy of M04?,SELECT energy FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+Latest vibration reading of M04,SELECT vibration FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+What is M03 reporting right now for temperature?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+Current humidity of M05,SELECT humidity FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+What is the average temperature of M04?,SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M04';
+Mean energy for M09 in the last hour,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M09' AND timestamp >= datetime('now', '-1 hour');"
+Minimum humidity of M01,SELECT MIN(humidity) FROM sensor_readings WHERE machine_id = 'M01';
+Is M02 running or idle?,SELECT status FROM machines WHERE machine_id = 'M02';
+Compare M02 vs M06 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M02', 'M06') GROUP BY machine_id;"
+Compare temperature of M10 and M04,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M10', 'M04') GROUP BY machine_id;"
+Compare temperature of M07 vs M10,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M07', 'M10') GROUP BY machine_id;"
+Show temperature trend of M03,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest energy of M01?,SELECT energy FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 1;
+What is M05 reporting right now for humidity?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+Current energy of M01,SELECT energy FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 1;
+What is the average vibration of M08?,SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M08';
+Mean humidity for M06 in the last hour,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M06' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum energy recorded for M07?,SELECT MAX(energy) FROM sensor_readings WHERE machine_id = 'M07';
+Compare production of M09 and M04,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M09', 'M04') GROUP BY machine_id;"
+Compare M01 vs M10 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M01', 'M10') GROUP BY machine_id;"
+Compare temperature of M08 vs M03,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M08', 'M03') GROUP BY machine_id;"
+What is M02 reporting right now for vibration?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+Current temperature of M08,SELECT temperature FROM sensor_readings WHERE machine_id = 'M08' ORDER BY timestamp DESC LIMIT 1;
+What is the average vibration of M03?,SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M03';
+Minimum vibration of M01,SELECT MIN(vibration) FROM sensor_readings WHERE machine_id = 'M01';
+Which machines have temperature greater than 60?,SELECT DISTINCT machine_id FROM sensor_readings WHERE temperature > 60;
+Compare production of M06 and M10,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M06', 'M10') GROUP BY machine_id;"
+Compare M05 vs M08 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M05', 'M08') GROUP BY machine_id;"
+Compare energy of M03 vs M06,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M03', 'M06') GROUP BY machine_id;"
+Temperature trend M02,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest temperature of M07?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 1;
+Latest humidity reading of M04,SELECT humidity FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+What is M04 reporting right now for humidity?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+What is the average humidity of M05?,SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M05';
+Mean energy for M06 in the last hour,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M06' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum energy recorded for M04?,SELECT MAX(energy) FROM sensor_readings WHERE machine_id = 'M04';
+Minimum temperature of M01,SELECT MIN(temperature) FROM sensor_readings WHERE machine_id = 'M01';
+Total units produced by M09,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M09';
+Compare production of M06 and M03,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M06', 'M03') GROUP BY machine_id;"
+Compare M02 vs M05 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M02', 'M05') GROUP BY machine_id;"
+Compare temperature of M10 and M05,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M10', 'M05') GROUP BY machine_id;"
+Compare temperature of M07 vs M03,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M07', 'M03') GROUP BY machine_id;"
+What is M09 reporting right now for humidity?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 1;
+Current humidity of M04,SELECT humidity FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+Average humidity of M09 in the last 30 minutes,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M09' AND timestamp >= datetime('now', '-30 minutes');"
+Mean humidity for M08 in the last hour,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M08' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum energy recorded for M01?,SELECT MAX(energy) FROM sensor_readings WHERE machine_id = 'M01';
+How many units were produced by M08 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M08' AND production_date = CURRENT_DATE;
+Production of M07 today,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M07' AND production_date = CURRENT_DATE;
+How many defective units did M09 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M09';
+Compare temperature of M09 and M07,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M09', 'M07') GROUP BY machine_id;"
+Compare vibration of M04 vs M08,"SELECT machine_id, AVG(vibration) FROM sensor_readings WHERE machine_id IN ('M04', 'M08') GROUP BY machine_id;"
+Temperature trend M07,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 20;"
+What is the latest temperature of M03?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+What is M06 reporting right now for vibration?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 1;
+Current vibration of M10,SELECT vibration FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+What is the average humidity of M04?,SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M04';
+Average energy of M10 in the last 30 minutes,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M10' AND timestamp >= datetime('now', '-30 minutes');"
+Compare production of M03 and M04,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M03', 'M04') GROUP BY machine_id;"
+Compare M09 vs M07 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M09', 'M07') GROUP BY machine_id;"
+Compare temperature of M08 and M01,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M08', 'M01') GROUP BY machine_id;"
+Compare energy of M09 vs M10,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M09', 'M10') GROUP BY machine_id;"
+Latest humidity reading of M10,SELECT humidity FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+Current humidity of M10,SELECT humidity FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+Mean vibration for M10 in the last hour,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M10' AND timestamp >= datetime('now', '-1 hour');"
+How many defective units did M02 produce?,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M02';
+Compare production of M07 and M02,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M07', 'M02') GROUP BY machine_id;"
+Compare M07 vs M01 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M07', 'M01') GROUP BY machine_id;"
+Compare vibration of M04 vs M09,"SELECT machine_id, AVG(vibration) FROM sensor_readings WHERE machine_id IN ('M04', 'M09') GROUP BY machine_id;"
+Current temperature of M06,SELECT temperature FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 1;
+Minimum humidity of M04,SELECT MIN(humidity) FROM sensor_readings WHERE machine_id = 'M04';
+How many units were produced by M02 today?,SELECT SUM(units_produced) FROM production WHERE machine_id = 'M02' AND production_date = CURRENT_DATE;
+When was M05 last maintained?,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M05' ORDER BY maintenance_date DESC LIMIT 1;"
+Last maintenance of M09,"SELECT maintenance_date, issue FROM maintenance WHERE machine_id = 'M09' ORDER BY maintenance_date DESC LIMIT 1;"
+Compare M04 vs M05 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M04', 'M05') GROUP BY machine_id;"
+Compare temperature of M07 and M04,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M07', 'M04') GROUP BY machine_id;"
+Compare energy of M08 vs M02,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M08', 'M02') GROUP BY machine_id;"
+What is the latest vibration of M03?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+What is M06 reporting right now for temperature?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 1;
+Mean temperature for M05 in the last hour,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M05' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum temperature recorded for M10?,SELECT MAX(temperature) FROM sensor_readings WHERE machine_id = 'M10';
+Compare M10 vs M04 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M10', 'M04') GROUP BY machine_id;"
+Compare temperature of M02 and M09,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M02', 'M09') GROUP BY machine_id;"
+Compare vibration of M03 vs M08,"SELECT machine_id, AVG(vibration) FROM sensor_readings WHERE machine_id IN ('M03', 'M08') GROUP BY machine_id;"
+What is the latest vibration of M07?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 1;
+Current temperature of M01,SELECT temperature FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 1;
+What is the average energy of M08?,SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M08';
+Average humidity of M07 in the last 30 minutes,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M07' AND timestamp >= datetime('now', '-30 minutes');"
+Mean humidity for M02 in the last hour,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M02' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum temperature recorded for M06?,SELECT MAX(temperature) FROM sensor_readings WHERE machine_id = 'M06';
+Minimum humidity of M10,SELECT MIN(humidity) FROM sensor_readings WHERE machine_id = 'M10';
+Compare production of M01 and M07,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M01', 'M07') GROUP BY machine_id;"
+Compare M04 vs M06 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M04', 'M06') GROUP BY machine_id;"
+Compare temperature of M09 and M10,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M09', 'M10') GROUP BY machine_id;"
+Compare temperature of M06 vs M08,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M06', 'M08') GROUP BY machine_id;"
+Latest vibration reading of M05,SELECT vibration FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+What is M10 reporting right now for humidity?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+Current energy of M05,SELECT energy FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+Average temperature of M09 in the last 30 minutes,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M09' AND timestamp >= datetime('now', '-30 minutes');"
+Mean temperature for M04 in the last hour,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M04' AND timestamp >= datetime('now', '-1 hour');"
+What is the maximum temperature recorded for M07?,SELECT MAX(temperature) FROM sensor_readings WHERE machine_id = 'M07';
+Minimum energy of M04,SELECT MIN(energy) FROM sensor_readings WHERE machine_id = 'M04';
+Compare production of M10 and M08,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M10', 'M08') GROUP BY machine_id;"
+Compare temperature of M07 and M06,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M07', 'M06') GROUP BY machine_id;"
+Compare humidity of M03 vs M01,"SELECT machine_id, AVG(humidity) FROM sensor_readings WHERE machine_id IN ('M03', 'M01') GROUP BY machine_id;"
+Current humidity of M03,SELECT humidity FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+What is the average energy of M06?,SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M06';
+What is the maximum energy recorded for M10?,SELECT MAX(energy) FROM sensor_readings WHERE machine_id = 'M10';
+Minimum humidity of M09,SELECT MIN(humidity) FROM sensor_readings WHERE machine_id = 'M09';
+Compare production of M01 and M02,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M01', 'M02') GROUP BY machine_id;"
+Compare M09 vs M02 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M09', 'M02') GROUP BY machine_id;"
+Compare temperature of M10 vs M04,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M10', 'M04') GROUP BY machine_id;"
+Show temperature trend of M10,"SELECT timestamp, temperature FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 20;"
+Latest temperature reading of M05,SELECT temperature FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+What is M10 reporting right now for vibration?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+Average humidity of M08 in the last 30 minutes,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M08' AND timestamp >= datetime('now', '-30 minutes');"
+Compare production of M06 and M08,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M06', 'M08') GROUP BY machine_id;"
+Compare temperature of M09 and M04,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M09', 'M04') GROUP BY machine_id;"
+Compare humidity of M04 vs M02,"SELECT machine_id, AVG(humidity) FROM sensor_readings WHERE machine_id IN ('M04', 'M02') GROUP BY machine_id;"
+Latest vibration reading of M10,SELECT vibration FROM sensor_readings WHERE machine_id = 'M10' ORDER BY timestamp DESC LIMIT 1;
+What is the average vibration of M10?,SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M10';
+Average vibration of M10 in the last 30 minutes,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M10' AND timestamp >= datetime('now', '-30 minutes');"
+What is the maximum humidity recorded for M05?,SELECT MAX(humidity) FROM sensor_readings WHERE machine_id = 'M05';
+Minimum humidity of M06,SELECT MIN(humidity) FROM sensor_readings WHERE machine_id = 'M06';
+Defective count for M05,SELECT SUM(defective_units) FROM production WHERE machine_id = 'M05';
+Compare production of M04 and M10,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M04', 'M10') GROUP BY machine_id;"
+Compare M03 vs M09 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M03', 'M09') GROUP BY machine_id;"
+Compare energy of M06 vs M08,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M06', 'M08') GROUP BY machine_id;"
+What is the latest humidity of M05?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+Latest humidity reading of M03,SELECT humidity FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+What is M01 reporting right now for vibration?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 1;
+Current temperature of M03,SELECT temperature FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+What is the average humidity of M03?,SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M03';
+What is the maximum vibration recorded for M07?,SELECT MAX(vibration) FROM sensor_readings WHERE machine_id = 'M07';
+Minimum temperature of M04,SELECT MIN(temperature) FROM sensor_readings WHERE machine_id = 'M04';
+Compare production of M06 and M02,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M06', 'M02') GROUP BY machine_id;"
+Compare M09 vs M05 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M09', 'M05') GROUP BY machine_id;"
+Compare temperature of M09 vs M10,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M09', 'M10') GROUP BY machine_id;"
+What is the latest humidity of M03?,SELECT humidity FROM sensor_readings WHERE machine_id = 'M03' ORDER BY timestamp DESC LIMIT 1;
+Latest temperature reading of M02,SELECT temperature FROM sensor_readings WHERE machine_id = 'M02' ORDER BY timestamp DESC LIMIT 1;
+What is M07 reporting right now for temperature?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 1;
+What is the average humidity of M01?,SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M01';
+Average temperature of M03 in the last 30 minutes,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M03' AND timestamp >= datetime('now', '-30 minutes');"
+Mean humidity for M10 in the last hour,"SELECT AVG(humidity) FROM sensor_readings WHERE machine_id = 'M10' AND timestamp >= datetime('now', '-1 hour');"
+Compare M02 vs M09 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M02', 'M09') GROUP BY machine_id;"
+Compare temperature of M01 and M08,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M01', 'M08') GROUP BY machine_id;"
+Compare energy of M06 vs M05,"SELECT machine_id, AVG(energy) FROM sensor_readings WHERE machine_id IN ('M06', 'M05') GROUP BY machine_id;"
+What is the latest temperature of M05?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M05' ORDER BY timestamp DESC LIMIT 1;
+Latest energy reading of M06,SELECT energy FROM sensor_readings WHERE machine_id = 'M06' ORDER BY timestamp DESC LIMIT 1;
+What is M07 reporting right now for vibration?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M07' ORDER BY timestamp DESC LIMIT 1;
+Current energy of M08,SELECT energy FROM sensor_readings WHERE machine_id = 'M08' ORDER BY timestamp DESC LIMIT 1;
+What is the average vibration of M06?,SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M06';
+Mean vibration for M06 in the last hour,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M06' AND timestamp >= datetime('now', '-1 hour');"
+Compare production of M09 and M07,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M09', 'M07') GROUP BY machine_id;"
+Compare M04 vs M09 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M04', 'M09') GROUP BY machine_id;"
+Compare temperature of M05 and M02,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M05', 'M02') GROUP BY machine_id;"
+Compare vibration of M08 vs M06,"SELECT machine_id, AVG(vibration) FROM sensor_readings WHERE machine_id IN ('M08', 'M06') GROUP BY machine_id;"
+What is M09 reporting right now for energy?,SELECT energy FROM sensor_readings WHERE machine_id = 'M09' ORDER BY timestamp DESC LIMIT 1;
+Average temperature of M10 in the last 30 minutes,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M10' AND timestamp >= datetime('now', '-30 minutes');"
+Minimum temperature of M03,SELECT MIN(temperature) FROM sensor_readings WHERE machine_id = 'M03';
+Compare production of M08 and M02,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M08', 'M02') GROUP BY machine_id;"
+Compare M07 vs M06 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M07', 'M06') GROUP BY machine_id;"
+Compare temperature of M01 vs M07,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M01', 'M07') GROUP BY machine_id;"
+What is the latest vibration of M04?,SELECT vibration FROM sensor_readings WHERE machine_id = 'M04' ORDER BY timestamp DESC LIMIT 1;
+Average vibration of M01 in the last 30 minutes,"SELECT AVG(vibration) FROM sensor_readings WHERE machine_id = 'M01' AND timestamp >= datetime('now', '-30 minutes');"
+Mean temperature for M08 in the last hour,"SELECT AVG(temperature) FROM sensor_readings WHERE machine_id = 'M08' AND timestamp >= datetime('now', '-1 hour');"
+Compare production of M06 and M09,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M06', 'M09') GROUP BY machine_id;"
+Compare M06 vs M09 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M06', 'M09') GROUP BY machine_id;"
+Compare temperature of M10 vs M08,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M10', 'M08') GROUP BY machine_id;"
+What is M01 reporting right now for temperature?,SELECT temperature FROM sensor_readings WHERE machine_id = 'M01' ORDER BY timestamp DESC LIMIT 1;
+Average energy of M02 in the last 30 minutes,"SELECT AVG(energy) FROM sensor_readings WHERE machine_id = 'M02' AND timestamp >= datetime('now', '-30 minutes');"
+Compare production of M09 and M10,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M09', 'M10') GROUP BY machine_id;"
+Compare M01 vs M04 production,"SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('M01', 'M04') GROUP BY machine_id;"
+Compare temperature of M02 and M07,"SELECT machine_id, AVG(temperature) FROM sensor_readings WHERE machine_id IN ('M02', 'M07') GROUP BY machine_id;"

@@ -11,7 +11,7 @@ import {
   CartesianGrid
 } from 'recharts'
 
-const DEFAULT_API_URL = 'http://10.84.56.228:8000'
+const DEFAULT_API_URL = 'http://10.184.211.228:8000'
 
 const SUGGESTIONS = [
   "Which machine has the highest temperature?",
@@ -179,7 +179,7 @@ export default function App() {
         {
           id: Date.now() + 1,
           sender: 'bot',
-          text: `Connection error: ${err.message}. Make sure the Redmi Y2 server is running at ${apiUrl}.`,
+          text: `Connection error: ${err.message}. Make sure the edge device server is running at ${apiUrl}.`,
           metadata: null
         }
       ])

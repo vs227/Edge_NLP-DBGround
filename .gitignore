@@ -32,3 +32,10 @@ Desktop.ini
 # Environment
 .env
 .env.local
+
+# Heavy Model Weights (GitHub 100MB limit)
+*.safetensors
+*.bin
+*.pt
+*.pth
+
