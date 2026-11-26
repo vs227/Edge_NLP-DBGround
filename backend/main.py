@@ -81,6 +81,7 @@ class EdgeAPIHandler(BaseHTTPRequestHandler):
             conn = get_connection()
             stats = get_database_stats()
             machines = [dict(r) for r in conn.execute("SELECT * FROM machines ORDER BY machine_id").fetchall()]
+            employees = [dict(r) for r in conn.execute("SELECT * FROM employees ORDER BY employee_id").fetchall()]
             recent_readings = [dict(r) for r in conn.execute("SELECT * FROM sensor_readings ORDER BY timestamp DESC, reading_id DESC LIMIT 10").fetchall()]
             recent_production = [dict(r) for r in conn.execute("SELECT * FROM production ORDER BY production_date DESC, production_id DESC LIMIT 10").fetchall()]
             recent_maintenance = [dict(r) for r in conn.execute("SELECT * FROM maintenance ORDER BY maintenance_date DESC, maintenance_id DESC LIMIT 10").fetchall()]
@@ -89,6 +90,7 @@ class EdgeAPIHandler(BaseHTTPRequestHandler):
             payload = {
                 "tables": stats,
                 "machines": machines,
+                "employees": employees,
                 "recent_readings": recent_readings,
                 "recent_production": recent_production,
                 "recent_maintenance": recent_maintenance

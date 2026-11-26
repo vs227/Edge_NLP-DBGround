@@ -70,7 +70,7 @@ def normalize_query_typos(text: str) -> str:
 class RuleBasedBaseline:
     INTENT_KEYWORDS = {
         "ANOMALY_CORRELATION": ["high temperature and low production", "high temp and low production", "overheating and poor", "high heat and low"],
-        "GET_LAST_MAINTENANCE": ["last maintained", "last maintenance", "last serviced", "last repaired", "previous maintenance"],
+        "GET_LAST_MAINTENANCE": ["last maintained", "last maintenance", "last serviced", "last repaired", "previous maintenance", "who maintained", "who did the last maintenance", "who did maintenance", "who repaired", "who serviced"],
         "GET_MAINTENANCE_STATUS": ["under maintenance", "in maintenance", "undergoing maintenance", "being repaired", "active maintenance"],
         "COMPARE_PRODUCTION": ["compare production", "production comparison", "production vs", "compare output", "output comparison"],
         "GET_MAX_PRODUCTION": ["most units", "highest production", "max production", "top producing", "peak output", "maximum parts"],
@@ -220,7 +220,10 @@ class EntityExtractor:
 
 class NLPEngine:
     def __init__(self):
-        self.ml_classifier = MLIntentClassifier()
+        try:
+            self.ml_classifier = MLIntentClassifier()
+        except FileNotFoundError:
+            self.ml_classifier = None
         self.baseline_classifier = RuleBasedBaseline()
         self.entity_extractor = EntityExtractor()
 
@@ -235,7 +238,7 @@ class NLPEngine:
 
         normalized_text = normalize_query_typos(user_text)
 
-        if use_baseline:
+        if use_baseline or self.ml_classifier is None:
             intent, conf = self.baseline_classifier.predict(normalized_text)
             probs = {}
         else:

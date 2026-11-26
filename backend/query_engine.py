@@ -561,9 +561,11 @@ class QueryEngine:
     def _handle_get_maintenance_status(self, conn):
         sql = """
             SELECT m.maintenance_id, m.machine_id, mc.machine_name, mc.location,
+                   e.employee_id, e.employee_name, e.role AS employee_role,
                    m.issue, m.maintenance_type, m.maintenance_date, m.status
             FROM maintenance m
             JOIN machines mc ON m.machine_id = mc.machine_id
+            LEFT JOIN employees e ON m.employee_id = e.employee_id
             WHERE m.status IN ('IN_PROGRESS', 'SCHEDULED')
             ORDER BY m.status ASC, m.maintenance_date DESC
         """
@@ -580,9 +582,11 @@ class QueryEngine:
         target = machine_id or "M05"
         sql = """
             SELECT m.maintenance_id, m.machine_id, mc.machine_name,
+                   e.employee_id, e.employee_name, e.role AS employee_role,
                    m.issue, m.maintenance_type, m.maintenance_date, m.status
             FROM maintenance m
             JOIN machines mc ON m.machine_id = mc.machine_id
+            LEFT JOIN employees e ON m.employee_id = e.employee_id
             WHERE m.machine_id = ?
             ORDER BY m.maintenance_date DESC, m.maintenance_id DESC
             LIMIT 1
@@ -598,6 +602,9 @@ class QueryEngine:
             "found": True,
             "machine_id": target,
             "machine_name": res["machine_name"],
+            "employee_id": res.get("employee_id"),
+            "employee_name": res.get("employee_name"),
+            "employee_role": res.get("employee_role"),
             "issue": res["issue"],
             "maintenance_type": res["maintenance_type"],
             "date": res["maintenance_date"],

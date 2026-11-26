@@ -15,6 +15,15 @@ MACHINES_SEED = [
     {"id": "M10", "name": "Packaging Unit Kappa", "location": "Floor C - Logistics", "type": "Automated Bander", "status": "RUNNING", "installed": "2023-10-12", "base_temp": 39.0, "base_energy": 31.0, "base_vib": 1.1, "base_prod": 680, "def_rate": 0.012},
 ]
 
+EMPLOYEES_SEED = [
+    {"id": "E01", "name": "Rajesh Kumar", "role": "Senior Maintenance Engineer", "shift": "Morning"},
+    {"id": "E02", "name": "Priya Sharma", "role": "Hydraulic Specialist", "shift": "Morning"},
+    {"id": "E03", "name": "Amit Patel", "role": "CNC & Spindle Technician", "shift": "Afternoon"},
+    {"id": "E04", "name": "Sneha Verma", "role": "Electrical & PLC Technician", "shift": "Afternoon"},
+    {"id": "E05", "name": "Vikram Singh", "role": "Robotics & Calibration Engineer", "shift": "Night"},
+    {"id": "E06", "name": "Ananya Nair", "role": "Preventive Maintenance Lead", "shift": "Morning"},
+]
+
 MAINTENANCE_ISSUES = [
     ("Bearing wear and vibration spike", "PREVENTIVE"),
     ("Hydraulic cylinder seal replacement", "CORRECTIVE"),
@@ -36,6 +45,7 @@ def seed_database(reset: bool = True):
     if reset:
         with conn:
             conn.execute("DROP TABLE IF EXISTS maintenance;")
+            conn.execute("DROP TABLE IF EXISTS employees;")
             conn.execute("DROP TABLE IF EXISTS production;")
             conn.execute("DROP TABLE IF EXISTS sensor_readings;")
             conn.execute("DROP TABLE IF EXISTS machines;")
@@ -54,15 +64,23 @@ def seed_database(reset: bool = True):
                 VALUES (?, ?, ?, ?, ?, ?)
             """, (m["id"], m["name"], m["location"], m["type"], m["status"], m["installed"]))
 
-    # 2. Seed Sensor Readings (At least 5,000 records)
-    # 600 readings per machine = 6,000 total records covering past 2 days with 5-minute granularity
-    # and last 2 hours with 30-second granularity for high density queries!
-    print("Seeding sensor_readings table (6,000 records)...")
+    # 2. Seed Employees (6 maintenance employees)
+    print("Seeding employees table (6 records)...")
+    with conn:
+        for e in EMPLOYEES_SEED:
+            conn.execute("""
+                INSERT OR REPLACE INTO employees (employee_id, employee_name, role, shift)
+                VALUES (?, ?, ?, ?)
+            """, (e["id"], e["name"], e["role"], e["shift"]))
+
+    # 3. Seed Sensor Readings (Last 6 days only)
+    # 576 readings per machine at 15-min intervals (~6 days) + 100 dense readings in last 2 hours
+    print("Seeding sensor_readings table (last 6 days)...")
     sensor_records = []
     
-    # 500 coarse historical steps (past 48 hours to past 2 hours, step ~5.5 min)
-    for step in range(500, 0, -1):
-        ts = now - timedelta(minutes=step * 5.5)
+    # Coarse historical steps (past 6 days to past 2 hours, step 15 min)
+    for step in range(576, 8, -1):
+        ts = now - timedelta(minutes=step * 15)
         ts_str = ts.strftime("%Y-%m-%d %H:%M:%S")
         for m in MACHINES_SEED:
             temp = round(m["base_temp"] + random.uniform(-2.5, 3.0), 2)
@@ -88,11 +106,10 @@ def seed_database(reset: bool = True):
             VALUES (?, ?, ?, ?, ?, ?)
         """, sensor_records)
 
-    # 3. Seed Production (At least 1,000 records)
-    # 100 daily records per machine covering past 100 days = 1,000 records
-    print("Seeding production table (1,000 records)...")
+    # 4. Seed Production (Last 6 days only: 6 days x 10 machines = 60 records)
+    print("Seeding production table (last 6 days)...")
     production_records = []
-    for day in range(100, -1, -1):
+    for day in range(5, -1, -1):
         p_date = (now - timedelta(days=day)).strftime("%Y-%m-%d")
         for m in MACHINES_SEED:
             base = m["base_prod"]
@@ -117,46 +134,52 @@ def seed_database(reset: bool = True):
             VALUES (?, ?, ?, ?)
         """, production_records)
 
-    # 4. Seed Maintenance (At least 100 records)
-    # 120 historical and current maintenance records across all machines
-    print("Seeding maintenance table (120 records)...")
+    # 5. Seed Maintenance (Last 6 days only, with date & time + assigned employee)
+    print("Seeding maintenance table (last 6 days with employee & timestamp)...")
     maintenance_records = []
-    
-    # Historical completed records over past 180 days
-    for i in range(110):
-        m = random.choice(MACHINES_SEED)
-        days_ago = random.randint(3, 180)
-        m_date = (now - timedelta(days=days_ago)).strftime("%Y-%m-%d")
-        issue, m_type = random.choice(MAINTENANCE_ISSUES)
-        maintenance_records.append((m["id"], issue, m_type, m_date, "COMPLETED"))
 
-    # Specific well-known records for benchmark queries:
-    # M05 has an active maintenance issue ongoing today!
-    maintenance_records.append(("M05", "Hydraulic cylinder seal replacement and valve leak", "CORRECTIVE", now.strftime("%Y-%m-%d"), "IN_PROGRESS"))
-    # M03 has scheduled maintenance
-    maintenance_records.append(("M03", "Cooling system descaling and radiator flush", "PREVENTIVE", (now - timedelta(days=2)).strftime("%Y-%m-%d"), "IN_PROGRESS"))
-    # M02 last maintenance 12 days ago
-    maintenance_records.append(("M02", "Spindle runout calibration and bearing lubrication", "PREVENTIVE", (now - timedelta(days=12)).strftime("%Y-%m-%d"), "COMPLETED"))
-    # M01 last maintenance 25 days ago
-    maintenance_records.append(("M01", "Conveyor belt tension adjustment", "PREVENTIVE", (now - timedelta(days=25)).strftime("%Y-%m-%d"), "COMPLETED"))
-    # Additional scheduled records
-    for i in range(8):
+    def _random_ts_within_6_days(days_ago: int) -> str:
+        dt = now - timedelta(days=days_ago, hours=random.randint(0, 10), minutes=random.randint(0, 59))
+        return dt.strftime("%Y-%m-%d %H:%M:%S")
+
+    # Historical completed records across the last 6 days
+    for i in range(20):
         m = random.choice(MACHINES_SEED)
-        days_ahead = random.randint(1, 14)
-        m_date = (now + timedelta(days=days_ahead)).strftime("%Y-%m-%d")
+        emp = random.choice(EMPLOYEES_SEED)
+        days_ago = random.randint(1, 5)
+        m_dt = _random_ts_within_6_days(days_ago)
         issue, m_type = random.choice(MAINTENANCE_ISSUES)
-        maintenance_records.append((m["id"], issue, m_type, m_date, "SCHEDULED"))
+        maintenance_records.append((m["id"], emp["id"], issue, m_type, m_dt, "COMPLETED"))
+
+    # Specific well-known records within the last 6 days:
+    # M05 has an active maintenance issue ongoing today!
+    maintenance_records.append(("M05", "E02", "Hydraulic cylinder seal replacement and valve leak", "CORRECTIVE", now.strftime("%Y-%m-%d %H:%M:%S"), "IN_PROGRESS"))
+    # M03 has active maintenance 2 days ago
+    maintenance_records.append(("M03", "E01", "Cooling system descaling and radiator flush", "PREVENTIVE", (now - timedelta(days=2, hours=3)).strftime("%Y-%m-%d %H:%M:%S"), "IN_PROGRESS"))
+    # M02 last maintenance 3 days ago
+    maintenance_records.append(("M02", "E03", "Spindle runout calibration and bearing lubrication", "PREVENTIVE", (now - timedelta(days=3, hours=4)).strftime("%Y-%m-%d %H:%M:%S"), "COMPLETED"))
+    # M01 last maintenance 5 days ago
+    maintenance_records.append(("M01", "E06", "Conveyor belt tension adjustment", "PREVENTIVE", (now - timedelta(days=5, hours=2)).strftime("%Y-%m-%d %H:%M:%S"), "COMPLETED"))
+
+    # Ensure every machine M01-M10 has at least one recent record in the last 6 days
+    for m in MACHINES_SEED:
+        if m["id"] not in {"M01", "M02", "M03", "M05"}:
+            emp = random.choice(EMPLOYEES_SEED)
+            issue, m_type = random.choice(MAINTENANCE_ISSUES)
+            m_dt = _random_ts_within_6_days(random.randint(1, 5))
+            maintenance_records.append((m["id"], emp["id"], issue, m_type, m_dt, "COMPLETED"))
 
     with conn:
         conn.executemany("""
-            INSERT INTO maintenance (machine_id, issue, maintenance_type, maintenance_date, status)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO maintenance (machine_id, employee_id, issue, maintenance_type, maintenance_date, status)
+            VALUES (?, ?, ?, ?, ?, ?)
         """, maintenance_records)
 
     conn.close()
     stats = get_database_stats()
     print("\n--- Seeding Complete ---")
     print(f"Machines:        {stats['machines']}")
+    print(f"Employees:       {stats['employees']}")
     print(f"Sensor Readings: {stats['sensor_readings']}")
     print(f"Production:      {stats['production']}")
     print(f"Maintenance:     {stats['maintenance']}")

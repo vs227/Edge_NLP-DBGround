@@ -57,16 +57,28 @@ def initialize_database(db_path=None):
             )
         """)
 
-        # 4. Maintenance Table
+        # 4. Employees Table
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS employees (
+                employee_id TEXT PRIMARY KEY,
+                employee_name TEXT NOT NULL,
+                role TEXT NOT NULL,
+                shift TEXT NOT NULL
+            )
+        """)
+
+        # 5. Maintenance Table
         conn.execute("""
             CREATE TABLE IF NOT EXISTS maintenance (
                 maintenance_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 machine_id TEXT NOT NULL,
+                employee_id TEXT,
                 issue TEXT NOT NULL,
                 maintenance_type TEXT NOT NULL,
                 maintenance_date TEXT NOT NULL,
                 status TEXT NOT NULL,
-                FOREIGN KEY (machine_id) REFERENCES machines(machine_id)
+                FOREIGN KEY (machine_id) REFERENCES machines(machine_id),
+                FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
             )
         """)
 
@@ -97,7 +109,7 @@ def initialize_database(db_path=None):
 def get_database_stats(db_path=None):
     conn = get_connection(db_path)
     stats = {}
-    tables = ["machines", "sensor_readings", "production", "maintenance"]
+    tables = ["machines", "sensor_readings", "production", "employees", "maintenance"]
     for t in tables:
         count = conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
         stats[t] = count
@@ -107,5 +119,5 @@ def get_database_stats(db_path=None):
 
 if __name__ == "__main__":
     initialize_database()
-    print("Database schema initialized with 4 relational tables and indexes.")
+    print("Database schema initialized with 5 relational tables and indexes.")
     print("Current table row counts:", get_database_stats())

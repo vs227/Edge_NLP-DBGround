@@ -166,7 +166,10 @@ def format_response(query_result: Dict[str, Any], structured_nlp: Dict[str, Any]
         issue = query_result.get("issue")
         st = query_result.get("status")
         m_type = query_result.get("maintenance_type")
-        return f"{mid} ({name}) was last maintained on {date} (Type: {m_type}, Status: {st}, Issue: {issue})."
+        emp_name = query_result.get("employee_name")
+        emp_role = query_result.get("employee_role")
+        by_str = f" by {emp_name} ({emp_role})" if emp_name and emp_role else (f" by {emp_name}" if emp_name else "")
+        return f"{mid} ({name}) was last maintained on {date}{by_str} (Type: {m_type}, Status: {st}, Issue: {issue})."
 
     # 15. ANOMALY_CORRELATION
     elif intent == "ANOMALY_CORRELATION":
