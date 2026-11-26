@@ -66,8 +66,10 @@ TEMPLATES = [
     ("Show machines being maintained", "SELECT machine_id, issue FROM maintenance WHERE status = 'IN_PROGRESS';"),
     
     # 11. GET_LAST_MAINTENANCE
-    ("When was {m} last maintained?", "SELECT maintenance_date, issue FROM maintenance WHERE machine_id = '{m}' ORDER BY maintenance_date DESC LIMIT 1;"),
-    ("Last maintenance of {m}", "SELECT maintenance_date, issue FROM maintenance WHERE machine_id = '{m}' ORDER BY maintenance_date DESC LIMIT 1;"),
+    ("When was {m} last maintained?", "SELECT m.maintenance_date, e.employee_name, m.issue FROM maintenance m JOIN employees e ON m.employee_id = e.employee_id WHERE m.machine_id = '{m}' ORDER BY m.maintenance_date DESC LIMIT 1;"),
+    ("Last maintenance of {m}", "SELECT m.maintenance_date, e.employee_name, m.issue FROM maintenance m JOIN employees e ON m.employee_id = e.employee_id WHERE m.machine_id = '{m}' ORDER BY m.maintenance_date DESC LIMIT 1;"),
+    ("When and who did the last maintenance of {m}?", "SELECT m.maintenance_date, e.employee_name, m.issue FROM maintenance m JOIN employees e ON m.employee_id = e.employee_id WHERE m.machine_id = '{m}' ORDER BY m.maintenance_date DESC LIMIT 1;"),
+    ("Who did the last maintenance of {m}?", "SELECT m.maintenance_date, e.employee_name, m.issue FROM maintenance m JOIN employees e ON m.employee_id = e.employee_id WHERE m.machine_id = '{m}' ORDER BY m.maintenance_date DESC LIMIT 1;"),
     
     # 12. COMPARE_PRODUCTION
     ("Compare production of {m1} and {m2}", "SELECT machine_id, SUM(units_produced) FROM production WHERE machine_id IN ('{m1}', '{m2}') GROUP BY machine_id;"),

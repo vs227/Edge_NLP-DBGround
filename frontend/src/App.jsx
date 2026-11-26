@@ -53,7 +53,7 @@ function formatSQLQuery(data, queryText) {
   }
 
   if (intent === 'GET_LAST_MAINTENANCE' || q.includes('maintain') || q.includes('maintenance') || q.includes('repair')) {
-    return `SELECT m.maintenance_id, m.machine_id, mc.machine_name,\n       m.issue, m.maintenance_date, m.status\nFROM maintenance m\nJOIN machines mc ON m.machine_id = mc.machine_id\nWHERE m.machine_id = '${mId}'\nORDER BY m.maintenance_date DESC\nLIMIT 1;`
+    return `SELECT m.maintenance_id, m.machine_id, mc.machine_name,\n       e.employee_name, e.role, m.issue, m.maintenance_date, m.status\nFROM maintenance m\nJOIN machines mc ON m.machine_id = mc.machine_id\nLEFT JOIN employees e ON m.employee_id = e.employee_id\nWHERE m.machine_id = '${mId}'\nORDER BY m.maintenance_date DESC\nLIMIT 1;`
   }
 
   if (intent === 'GET_STATUS' || q.includes('status') || q.includes('running')) {
@@ -197,6 +197,7 @@ export default function App() {
             const d = await res.json()
             setTableDataMap({
               machines: d.machines || [],
+              employees: d.employees || [],
               sensor_readings: d.recent_readings || [],
               production: d.recent_production || [],
               maintenance: d.recent_maintenance || []
@@ -870,6 +871,12 @@ export default function App() {
                       <span className="col-name">machine_id</span>
                       <span className="col-type">text</span>
                     </div>
+                    <div className="col-row row-fk">
+                      <span className="col-symbol diamond-filled">&#x25C6;</span>
+                      <span className="col-key-tag">FK</span>
+                      <span className="col-name">employee_id</span>
+                      <span className="col-type">text</span>
+                    </div>
                     <div className="col-row">
                       <span className="col-symbol diamond-empty">&#x25C7;</span>
                       <span className="col-name">issue</span>
@@ -888,6 +895,70 @@ export default function App() {
                     <div className="col-row">
                       <span className="col-symbol diamond-empty">&#x25C7;</span>
                       <span className="col-name">status</span>
+                      <span className="col-type">text</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* employees */}
+                <div className="schema-card">
+                  <div className="card-top-bar">
+                    <div className="card-title-group">
+                      <span className="icon-table">
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                          <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11zM2.5 2a.5.5 0 0 0-.5.5V5h5V2H2.5zM8 2v3h6V2.5a.5.5 0 0 0-.5-.5H8zm6 4H8v4h6V6zm0 5H8v3h5.5a.5.5 0 0 0 .5-.5V11zM7 14V11H2v2.5a.5.5 0 0 0 .5.5H7zm-5-4h5V6H2v4z"/>
+                        </svg>
+                      </span>
+                      <span className="table-header-name">employees</span>
+                    </div>
+                    <div className="card-actions-wrapper">
+                      <button
+                        className="card-dots-btn"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setActiveMenuTable(activeMenuTable === 'employees' ? null : 'employees')
+                        }}
+                        title="Options"
+                      >
+                        &bull;&bull;&bull;
+                      </button>
+                      {activeMenuTable === 'employees' && (
+                        <div className="card-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            className="card-menu-item"
+                            onClick={() => {
+                              setActiveMenuTable(null)
+                              setPreviewTable('employees')
+                            }}
+                          >
+                            <span className="menu-item-label">View Table</span>
+                            <span className="menu-item-badge">Live</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="card-rows">
+                    <div className="col-row row-pk">
+                      <span className="col-symbol diamond-filled">&#x25C6;</span>
+                      <span className="col-key-tag">PK</span>
+                      <span className="col-name">employee_id</span>
+                      <span className="col-type">text</span>
+                    </div>
+                    <div className="col-row">
+                      <span className="col-symbol diamond-empty">&#x25C7;</span>
+                      <span className="col-name">employee_name</span>
+                      <span className="col-type">text</span>
+                    </div>
+                    <div className="col-row">
+                      <span className="col-symbol diamond-empty">&#x25C7;</span>
+                      <span className="col-name">role</span>
+                      <span className="col-type">text</span>
+                    </div>
+                    <div className="col-row">
+                      <span className="col-symbol diamond-empty">&#x25C7;</span>
+                      <span className="col-name">shift</span>
                       <span className="col-type">text</span>
                     </div>
                   </div>
