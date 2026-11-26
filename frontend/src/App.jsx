@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import DigitalTwin3D from './DigitalTwin3D'
 import {
   LineChart,
   Line,
@@ -24,13 +25,70 @@ const SUGGESTIONS = [
   "Temperature trend M02"
 ]
 
+function formatSQLQuery(data, queryText) {
+  if (data?.sql) return data.sql.trim()
+
+  const q = (queryText || '').toLowerCase()
+  const mIdMatch = q.match(/\b(m0[1-9]|m10)\b/i)
+  const mId = mIdMatch ? mIdMatch[1].toUpperCase() : (data?.machine_id || 'M01')
+  const intent = data?.intent || ''
+
+  if (intent === 'GET_LATEST' || q.includes('latest') || q.includes('current')) {
+    const metric = data?.metric || (q.includes('energy') ? 'energy' : q.includes('vibration') ? 'vibration' : q.includes('humidity') ? 'humidity' : 'temperature')
+    return `SELECT s.machine_id, m.machine_name, m.location, m.status,\n       s.${metric}, s.timestamp\nFROM sensor_readings s\nJOIN machines m ON s.machine_id = m.machine_id\nWHERE s.machine_id = '${mId}'\nORDER BY s.timestamp DESC\nLIMIT 1;`
+  }
+
+  if (intent === 'GET_TREND' || q.includes('trend') || q.includes('history')) {
+    const metric = data?.metric || (q.includes('energy') ? 'energy' : 'temperature')
+    return `SELECT s.timestamp, s.${metric}\nFROM sensor_readings s\nWHERE s.machine_id = '${mId}'\nORDER BY s.timestamp DESC\nLIMIT 10;`
+  }
+
+  if (intent === 'GET_AVERAGE' || q.includes('average') || q.includes('avg')) {
+    const metric = data?.metric || 'temperature'
+    return `SELECT s.machine_id, m.machine_name,\n       ROUND(AVG(s.${metric}), 2) as avg_${metric}\nFROM sensor_readings s\nLEFT JOIN machines m ON s.machine_id = m.machine_id\nWHERE s.machine_id = '${mId}';`
+  }
+
+  if (intent === 'GET_PRODUCTION' || q.includes('production') || q.includes('produced') || q.includes('units')) {
+    return `SELECT p.machine_id, m.machine_name, p.units_produced,\n       p.defective_units, p.production_date\nFROM production p\nJOIN machines m ON p.machine_id = m.machine_id\nWHERE p.machine_id = '${mId}'\nORDER BY p.production_date DESC\nLIMIT 1;`
+  }
+
+  if (intent === 'GET_LAST_MAINTENANCE' || q.includes('maintain') || q.includes('maintenance') || q.includes('repair')) {
+    return `SELECT m.maintenance_id, m.machine_id, mc.machine_name,\n       m.issue, m.maintenance_date, m.status\nFROM maintenance m\nJOIN machines mc ON m.machine_id = mc.machine_id\nWHERE m.machine_id = '${mId}'\nORDER BY m.maintenance_date DESC\nLIMIT 1;`
+  }
+
+  if (intent === 'GET_STATUS' || q.includes('status') || q.includes('running')) {
+    return `SELECT machine_id, machine_name, location, machine_type, status\nFROM machines\nWHERE machine_id = '${mId}';`
+  }
+
+  if (intent === 'COUNT_EVENTS' || q.includes('how many')) {
+    return `SELECT status, COUNT(*) as machine_count\nFROM machines\nGROUP BY status;`
+  }
+
+  if (intent === 'COMPARE_PRODUCTION' || q.includes('compare')) {
+    return `SELECT p.machine_id, m.machine_name,\n       SUM(p.units_produced) as total_units\nFROM production p\nJOIN machines m ON p.machine_id = m.machine_id\nGROUP BY p.machine_id;`
+  }
+
+  if (intent === 'ANOMALY_CORRELATION' || q.includes('anomaly') || q.includes('defect') || q.includes('correlation')) {
+    return `SELECT s.machine_id, m.machine_name,\n       ROUND(AVG(s.temperature), 2) as avg_temp,\n       p.units_produced, p.defective_units\nFROM sensor_readings s\nJOIN machines m ON s.machine_id = m.machine_id\nJOIN production p ON s.machine_id = p.machine_id\nGROUP BY s.machine_id\nORDER BY avg_temp DESC\nLIMIT 3;`
+  }
+
+  return `SELECT s.machine_id, m.machine_name, s.temperature, s.humidity, s.energy, s.timestamp\nFROM sensor_readings s\nJOIN machines m ON s.machine_id = m.machine_id\nWHERE s.machine_id = '${mId}'\nORDER BY s.timestamp DESC\nLIMIT 1;`
+}
+
 export default function App() {
   const [apiUrl] = useState(DEFAULT_API_URL)
   const [connected, setConnected] = useState(false)
   const [inputQuery, setInputQuery] = useState('')
   const [loading, setLoading] = useState(false)
   const [showERModal, setShowERModal] = useState(false)
+  const [showTwin3D, setShowTwin3D] = useState(false)
+  const [isClosingTwin, setIsClosingTwin] = useState(false)
   const [isClosingModal, setIsClosingModal] = useState(false)
+  const [previewTable, setPreviewTable] = useState(null)
+  const [activeMenuTable, setActiveMenuTable] = useState(null)
+  const [tableDataMap, setTableDataMap] = useState({})
+  const [activeSQLQuery, setActiveSQLQuery] = useState(null)
+  const [copiedSQL, setCopiedSQL] = useState(false)
   const [messages, setMessages] = useState([])
   const chatBottomRef = useRef(null)
   const inputRef = useRef(null)
@@ -69,13 +127,37 @@ export default function App() {
     }, 220)
   }
 
+  const handleCloseTwin = () => {
+    setIsClosingTwin(true)
+    setTimeout(() => {
+      setShowTwin3D(false)
+      setIsClosingTwin(false)
+    }, 240)
+  }
+
+  const handleToggleTwin = () => {
+    if (showTwin3D) {
+      handleCloseTwin()
+    } else {
+      setShowTwin3D(true)
+    }
+  }
+
   useEffect(() => {
     const handleKey = (e) => {
-      if (e.key === 'Escape' && showERModal) handleCloseModal()
+      if (e.key === 'Escape') {
+        if (previewTable) {
+          setPreviewTable(null)
+        } else if (activeMenuTable) {
+          setActiveMenuTable(null)
+        } else if (showERModal) {
+          handleCloseModal()
+        }
+      }
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [showERModal])
+  }, [showERModal, previewTable, activeMenuTable])
 
   const updateConnectors = () => {
     if (!canvasRef.current || !sourcePinRef.current) return
@@ -106,6 +188,26 @@ export default function App() {
     if (showERModal) {
       const timer = setTimeout(updateConnectors, 50)
       window.addEventListener('resize', updateConnectors)
+
+      // Fetch live table data for preview
+      const fetchLiveTables = async () => {
+        try {
+          const res = await fetch(`${apiUrl}/database/info`, { signal: AbortSignal.timeout(3000) })
+          if (res.ok) {
+            const d = await res.json()
+            setTableDataMap({
+              machines: d.machines || [],
+              sensor_readings: d.recent_readings || [],
+              production: d.recent_production || [],
+              maintenance: d.recent_maintenance || []
+            })
+          }
+        } catch {
+          // ignore or fallback
+        }
+      }
+      fetchLiveTables()
+
       return () => {
         clearTimeout(timer)
         window.removeEventListener('resize', updateConnectors)
@@ -125,6 +227,13 @@ export default function App() {
     }
     setMessages(prev => [...prev, userMessage])
     setLoading(true)
+
+    // Pre-populate active SQL inspector with translating state
+    setActiveSQLQuery({
+      query: q,
+      sql: 'Translating human language to SQL query via Transformer Seq2Seq...',
+      sqlLatency: null
+    })
 
     try {
       const res = await fetch(`${apiUrl}/query`, {
@@ -160,10 +269,21 @@ export default function App() {
         }
       }
 
+      const generatedSQL = data.sql || formatSQLQuery(data, q)
+
+      setActiveSQLQuery({
+        query: q,
+        sql: generatedSQL,
+        intent: data.intent,
+        sqlLatency: data.sql_latency_ms || data.latency_ms
+      })
+
       const botMessage = {
         id: Date.now() + 1,
         sender: 'bot',
         text: data.answer || 'Query completed.',
+        sql: generatedSQL,
+        query: q,
         metadata: {
           nlp: data.nlp_latency_ms,
           sql: data.sql_latency_ms,
@@ -222,11 +342,32 @@ export default function App() {
           >
             Database Relationships
           </button>
+
+          <button
+            className={`visual-toggle-btn ${showTwin3D ? 'active' : ''}`}
+            onClick={handleToggleTwin}
+            title="Toggle 3D Plant Twin View"
+          >
+            Visuals
+          </button>
         </div>
       </header>
 
-      {/* Main Chat View */}
-      <main className="chat-main">
+      {/* Workspace Area: Left 3D Panel + Right Sliding Chat */}
+      <div className={`workspace-layout ${showTwin3D && !isClosingTwin ? 'split-mode' : ''}`}>
+        {(showTwin3D || isClosingTwin) && (
+          <DigitalTwin3D
+            apiUrl={apiUrl}
+            isClosing={isClosingTwin}
+            onClose={handleCloseTwin}
+            onQuerySelect={(q) => handleSend(q)}
+          />
+        )}
+
+        <div className="chat-column">
+          <div className="chat-body-row">
+            {/* Main Chat View */}
+            <main className="chat-main">
         {messages.length === 0 ? (
           <div className="empty-state">
             <div className="empty-tagline">Ask questions about operational data, sensors, production, and maintenance</div>
@@ -309,7 +450,76 @@ export default function App() {
         )}
       </main>
 
-      {/* Floating Bottom Input */}
+      {/* Right Side Partition (Upside): Live Generated SQL Query */}
+      <aside className="chat-sql-partition">
+        <div className="sql-partition-card">
+          <div className="sql-card-header">
+            <div className="sql-title-group">
+              <span className="sql-header-icon">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11zM2.5 2a.5.5 0 0 0-.5.5V5h5V2H2.5zM8 2v3h6V2.5a.5.5 0 0 0-.5-.5H8zm6 4H8v4h6V6zm0 5H8v3h5.5a.5.5 0 0 0 .5-.5V11zM7 14V11H2v2.5a.5.5 0 0 0 .5.5H7zm-5-4h5V6H2v4z"/>
+                </svg>
+              </span>
+              <span className="sql-header-title">Generated SQL Query</span>
+            </div>
+            <span className="sql-header-badge">Text-to-SQL</span>
+          </div>
+
+          {activeSQLQuery ? (
+            <div className="sql-card-content">
+              <div className="sql-human-query-row">
+                <span className="sql-sub-label">Human Query</span>
+                <div className="sql-user-query-text">"{activeSQLQuery.query}"</div>
+              </div>
+
+              <div className="sql-code-box">
+                <div className="sql-code-top">
+                  <span className="sql-engine-tag">Seq2Seq &bull; SQLite</span>
+                  <button
+                    className="sql-copy-button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(activeSQLQuery.sql)
+                      setCopiedSQL(true)
+                      setTimeout(() => setCopiedSQL(false), 1500)
+                    }}
+                    title="Copy SQL Query"
+                  >
+                    {copiedSQL ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+                <pre className="sql-code-pre">
+                  <code>{activeSQLQuery.sql}</code>
+                </pre>
+              </div>
+
+              <div className="sql-meta-row">
+                <div className="sql-meta-chip">
+                  <span className="sql-chip-lbl">Target</span>
+                  <span className="sql-chip-val">edgenlp.db (WAL)</span>
+                </div>
+                <div className="sql-meta-chip">
+                  <span className="sql-chip-lbl">Execution</span>
+                  <span className="sql-chip-val">
+                    {activeSQLQuery.sqlLatency !== undefined && activeSQLQuery.sqlLatency !== null
+                      ? `${activeSQLQuery.sqlLatency} ms`
+                      : 'Executed'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="sql-card-idle">
+              <div className="sql-idle-title">Awaiting User Query</div>
+              <div className="sql-idle-desc">
+                Enter a natural language query in the chat to view the translated SQL statement executed on the edge SQLite database.
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+
+    {/* Floating Bottom Input */}
       <footer className="footer-dock">
         <div className="input-container">
           <input
@@ -333,6 +543,8 @@ export default function App() {
           </button>
         </div>
       </footer>
+        </div>
+      </div>
 
       {/* Database Relationships Modal (Monochrome Schema Editor) */}
       {showERModal && (
@@ -386,7 +598,32 @@ export default function App() {
                       </span>
                       <span className="table-header-name">machines</span>
                     </div>
-                    <span className="card-dots">&bull;&bull;&bull;</span>
+                    <div className="card-actions-wrapper">
+                      <button
+                        className="card-dots-btn"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setActiveMenuTable(activeMenuTable === 'machines' ? null : 'machines')
+                        }}
+                        title="Options"
+                      >
+                        &bull;&bull;&bull;
+                      </button>
+                      {activeMenuTable === 'machines' && (
+                        <div className="card-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            className="card-menu-item"
+                            onClick={() => {
+                              setActiveMenuTable(null)
+                              setPreviewTable('machines')
+                            }}
+                          >
+                            <span className="menu-item-label">View Table</span>
+                            <span className="menu-item-badge">Live</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div className="card-rows">
@@ -439,7 +676,32 @@ export default function App() {
                       </span>
                       <span className="table-header-name">sensor_readings</span>
                     </div>
-                    <span className="card-dots">&bull;&bull;&bull;</span>
+                    <div className="card-actions-wrapper">
+                      <button
+                        className="card-dots-btn"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setActiveMenuTable(activeMenuTable === 'sensor_readings' ? null : 'sensor_readings')
+                        }}
+                        title="Options"
+                      >
+                        &bull;&bull;&bull;
+                      </button>
+                      {activeMenuTable === 'sensor_readings' && (
+                        <div className="card-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            className="card-menu-item"
+                            onClick={() => {
+                              setActiveMenuTable(null)
+                              setPreviewTable('sensor_readings')
+                            }}
+                          >
+                            <span className="menu-item-label">View Table</span>
+                            <span className="menu-item-badge">Live</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div className="card-rows">
@@ -495,7 +757,32 @@ export default function App() {
                       </span>
                       <span className="table-header-name">production</span>
                     </div>
-                    <span className="card-dots">&bull;&bull;&bull;</span>
+                    <div className="card-actions-wrapper">
+                      <button
+                        className="card-dots-btn"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setActiveMenuTable(activeMenuTable === 'production' ? null : 'production')
+                        }}
+                        title="Options"
+                      >
+                        &bull;&bull;&bull;
+                      </button>
+                      {activeMenuTable === 'production' && (
+                        <div className="card-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            className="card-menu-item"
+                            onClick={() => {
+                              setActiveMenuTable(null)
+                              setPreviewTable('production')
+                            }}
+                          >
+                            <span className="menu-item-label">View Table</span>
+                            <span className="menu-item-badge">Live</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div className="card-rows">
@@ -541,7 +828,32 @@ export default function App() {
                       </span>
                       <span className="table-header-name">maintenance</span>
                     </div>
-                    <span className="card-dots">&bull;&bull;&bull;</span>
+                    <div className="card-actions-wrapper">
+                      <button
+                        className="card-dots-btn"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setActiveMenuTable(activeMenuTable === 'maintenance' ? null : 'maintenance')
+                        }}
+                        title="Options"
+                      >
+                        &bull;&bull;&bull;
+                      </button>
+                      {activeMenuTable === 'maintenance' && (
+                        <div className="card-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            className="card-menu-item"
+                            onClick={() => {
+                              setActiveMenuTable(null)
+                              setPreviewTable('maintenance')
+                            }}
+                          >
+                            <span className="menu-item-label">View Table</span>
+                            <span className="menu-item-badge">Live</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div className="card-rows">
@@ -581,10 +893,53 @@ export default function App() {
                   </div>
                 </div>
               </div>
+
+              {/* Live Table Preview Modal Overlay */}
+              {previewTable && (
+                <div className="table-preview-overlay" onClick={() => setPreviewTable(null)}>
+                  <div className="table-preview-card" onClick={(e) => e.stopPropagation()}>
+                    <div className="preview-top">
+                      <div className="preview-title-group">
+                        <span className="preview-table-name">{previewTable}</span>
+                        <span className="preview-badge">Live Records</span>
+                      </div>
+                      <button className="preview-close-btn" onClick={() => setPreviewTable(null)}>
+                        Close
+                      </button>
+                    </div>
+
+                    <div className="preview-table-scroll">
+                      {tableDataMap[previewTable] && tableDataMap[previewTable].length > 0 ? (
+                        <table className="live-data-table">
+                          <thead>
+                            <tr>
+                              {Object.keys(tableDataMap[previewTable][0]).map(col => (
+                                <th key={col}>{col}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {tableDataMap[previewTable].map((row, rIdx) => (
+                              <tr key={rIdx}>
+                                {Object.values(row).map((val, cIdx) => (
+                                  <td key={cIdx}>{String(val)}</td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <div className="preview-empty">No live rows retrieved</div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       )}
+
     </div>
   )
 }

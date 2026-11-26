@@ -142,6 +142,7 @@ class EdgeAPIHandler(BaseHTTPRequestHandler):
 
         resp = {
             "query": query_text,
+            "sql": sql_result.get("sql") if isinstance(sql_result, dict) else None,
             "answer": answer,
             "intent": structured_nlp.get("intent"),
             "confidence": structured_nlp.get("confidence", 0.0),
